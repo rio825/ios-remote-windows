@@ -21,11 +21,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Build Swift Package
-        run: |
-          cd ios/RemoteApp
-          swift build
-
       - name: Generate Xcode project from Swift Package
         run: |
           cd ios/RemoteApp

@@ -3,7 +3,6 @@ import PackageDescription
 
 let package = Package(
     name: "RemoteApp",
-    platforms: [.iOS(.v17)],
     products: [
         .executable(name: "RemoteApp", targets: ["RemoteApp"]),
     ],
