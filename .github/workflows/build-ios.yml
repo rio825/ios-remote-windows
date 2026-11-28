@@ -1,0 +1,66 @@
+name: Build iOS (macOS)
+
+on:
+  push:
+    branches: [ master ]
+    paths:
+      - 'ios/**'
+      - '.github/workflows/build-ios.yml'
+  pull_request:
+    branches: [ master ]
+    paths:
+      - 'ios/**'
+      - '.github/workflows/build-ios.yml'
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show Xcode versions
+        run: |
+          xcodebuild -version
+          ls /Applications/Xcode*.app
+
+      - name: Install dependencies (if any)
+        run: |
+          # Example: brew install swiftlint cocoapods
+          # or: swift package resolve
+          echo "No iOS dependencies configured yet"
+
+      - name: Build iOS project (Debug)
+        # Requires an Xcode project under ios/ — create one first on a Mac.
+        run: |
+          if [ -d "ios/RemoteApp" ]; then
+            xcodebuild -project ios/RemoteApp/RemoteApp.xcodeproj \
+              -scheme RemoteApp \
+              -configuration Debug \
+              -sdk iphonesimulator \
+              -destination 'platform=iOS Simulator,OS=latest,name=iPhone 16' \
+              build
+          else
+            echo "No ios/RemoteApp Xcode project found. Create it on macOS first."
+            exit 0
+          fi
+
+      - name: Archive for Ad-Hoc / Ad-hoc signing
+        # Apple ID (free) can sign for 7-day sideloading.
+        # Paid Apple Developer ($99/yr) needed for longer validity / TestFlight / App Store.
+        if: github.ref == 'refs/heads/master'
+        run: |
+          echo "Skipping archive — no signing config yet."
+          echo "Add Apple ID / provisioning profile secrets before enabling."
+
+      - name: Upload build artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-build-logs
+          path: |
+            ios/RemoteApp/build/**/*.log
+            xcodebuild.log
+          retention-days: 7
