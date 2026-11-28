@@ -6,8 +6,11 @@ import logging
 from windows.config import HOST, PORT
 from windows.protocol import parse_command, ProtocolError
 from windows import input_sim
+from windows.safety import SafetyLayer, panic
 
 logger = logging.getLogger(__name__)
+
+safety = SafetyLayer()
 
 
 def _dispatch(command: dict) -> None:
@@ -52,6 +55,10 @@ class ClientHandler:
                     await writer.drain()
                     continue
                 try:
+                    if safety.is_blocked():
+                        writer.write(b"ERR panic active\n")
+                        await writer.drain()
+                        continue
                     _dispatch(command)
                     writer.write(b"OK\n")
                 except Exception as exc:  # noqa: BLE001 — report error to client
