@@ -8,7 +8,7 @@ struct ContentView: View {
                 .foregroundStyle(.tint)
             Text("Remote Control Ready")
                 .font(.headline)
-            Text("iOS ↔ Windows via USB/WiFi")
+            Text("iOS Windows via USB WiFi")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }

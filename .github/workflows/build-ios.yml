@@ -21,32 +21,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Show Swift and Xcode versions
-        run: |
-          swift --version
-          xcode-select -p
-          ls /Applications/Xcode*.app || true
-
-      - name: Generate Xcode project from Swift Package
-        run: |
-          cd ios/RemoteApp
-          swift package describe
-          swift package generate-xcodeproj
-
       - name: Build for iOS Simulator
         run: |
           cd ios/RemoteApp
           xcodebuild -scheme RemoteApp \
             -destination 'platform=iOS Simulator,OS=latest,name=iPhone 16' \
             build
-
-      - name: Archive for Ad-Hoc / Ad-hoc signing
-        # Apple ID (free) can sign for 7-day sideloading.
-        # Paid Apple Developer ($99/yr) needed for longer validity / TestFlight / App Store.
-        if: github.ref == 'refs/heads/master'
-        run: |
-          echo "Skipping archive — no signing config yet."
-          echo "Add Apple ID / provisioning profile secrets before enabling."
 
       - name: Upload build artifacts
         if: always()
