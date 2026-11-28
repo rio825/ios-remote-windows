@@ -24,7 +24,11 @@ jobs:
       - name: Generate Xcode project from Swift Package
         run: |
           cd ios/RemoteApp
-          swift package generate-xcodeproj
+          swift package generate-xcodeproj || {
+            echo "=== Package.swift content ==="
+            cat Package.swift
+            exit 1
+          }
 
       - name: Build for iOS Simulator
         run: |
@@ -47,6 +51,7 @@ jobs:
         with:
           name: ios-build-logs
           path: |
+            ios/RemoteApp/.build/**/*.log
             ios/RemoteApp/build/**/*.log
-            xcodebuild.log
           retention-days: 7
+          continue-on-error: true
