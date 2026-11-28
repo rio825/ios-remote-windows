@@ -21,31 +21,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Show Xcode versions
+      - name: Build Swift Package
         run: |
-          xcodebuild -version
-          ls /Applications/Xcode*.app
+          cd ios/RemoteApp
+          swift build
 
-      - name: Install dependencies (if any)
+      - name: Build for iOS Simulator
         run: |
-          # Example: brew install swiftlint cocoapods
-          # or: swift package resolve
-          echo "No iOS dependencies configured yet"
-
-      - name: Build iOS project (Debug)
-        # Requires an Xcode project under ios/ — create one first on a Mac.
-        run: |
-          if [ -d "ios/RemoteApp" ]; then
-            xcodebuild -project ios/RemoteApp/RemoteApp.xcodeproj \
-              -scheme RemoteApp \
-              -configuration Debug \
-              -sdk iphonesimulator \
-              -destination 'platform=iOS Simulator,OS=latest,name=iPhone 16' \
-              build
-          else
-            echo "No ios/RemoteApp Xcode project found. Create it on macOS first."
-            exit 0
-          fi
+          cd ios/RemoteApp
+          xcodebuild -scheme RemoteApp \
+            -destination 'platform=iOS Simulator,OS=latest,name=iPhone 16' \
+            build
 
       - name: Archive for Ad-Hoc / Ad-hoc signing
         # Apple ID (free) can sign for 7-day sideloading.
