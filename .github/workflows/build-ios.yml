@@ -21,6 +21,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Show Swift and Xcode versions
+        run: |
+          swift --version
+          xcode-select -p
+          ls /Applications/Xcode*.app || true
+
       - name: Generate Xcode project from Swift Package
         run: |
           cd ios/RemoteApp
